@@ -93,7 +93,18 @@ async def get_stock_quote(symbol: str, db: AsyncSession = Depends(get_db)):
         result = await db.execute(select(Stock).where(Stock.symbol == symbol.upper()))
         cached_stock = result.scalar_one()
     
-    return StockResponse.model_validate(cached_stock)
+    return StockResponse(
+        id=cached_stock.id,
+        symbol=cached_stock.symbol,
+        name=cached_stock.name,
+        current_price=cached_stock.current_price,
+        previous_close=cached_stock.previous_close,
+        change=cached_stock.change,
+        change_percent=cached_stock.change_percent,
+        volume=cached_stock.volume,
+        market_cap=cached_stock.market_cap,
+        last_updated=cached_stock.last_updated
+    )
 
 @router.get("/movers/{direction}")
 async def get_market_movers(direction: str = "gainers"):
@@ -108,7 +119,7 @@ async def get_market_movers(direction: str = "gainers"):
 @router.get("/watchlist")
 async def get_watchlist(db: AsyncSession = Depends(get_db)):
     """Get popular stocks for watchlist"""
-    popular_symbols = ["AAPL", "GOOGL", "MSFT", "AMZN", "TSLA", "NVDA", "META", "NFLX", "AMD", "CRM"]
+    popular_symbols = ["AAPL", "GOOGL", "MSFT", "AMZN", "TSLA", "NVDA", "META", "NFLX", "AMD"]
     logger.info(f"📊 Fetching watchlist for {len(popular_symbols)} symbols")
     
     stocks = []

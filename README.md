@@ -1,5 +1,7 @@
 # 📱 Stock Trading Simulator
 
+[![Screenshot](/assets/image.png)](
+
 A modern Android stock trading simulator app with real-time data integration, built with **Kotlin**, **Jetpack Compose**, and **FastAPI**.
 
 ## 🚀 Features

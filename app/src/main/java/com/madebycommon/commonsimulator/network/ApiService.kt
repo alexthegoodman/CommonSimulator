@@ -39,7 +39,7 @@ data class StockQuoteResponse(
     val change: Double,
     val change_percent: Double,
     val volume: Int,
-    val market_cap: Long?,
+    val market_cap: Double?,
     val last_updated: String
 )
 

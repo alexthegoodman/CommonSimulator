@@ -14,7 +14,7 @@ data class StockEntity(
     val change: Double,
     val changePercent: Double,
     val volume: Long,
-    val marketCap: Long? = null,
+    val marketCap: Double? = null,
     val lastUpdated: Date = Date(),
     val isActive: Boolean = true
 )
