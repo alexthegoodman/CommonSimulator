@@ -10,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -21,9 +22,8 @@ import com.madebycommon.commonsimulator.ui.screens.PortfolioScreen
 import com.madebycommon.commonsimulator.ui.screens.StockListScreen
 import com.madebycommon.commonsimulator.ui.screens.TradingScreen
 import com.madebycommon.commonsimulator.ui.theme.CommonSimulatorTheme
-import dagger.hilt.android.AndroidEntryPoint
-
-@AndroidEntryPoint
+import com.madebycommon.commonsimulator.viewmodel.StockViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -46,6 +46,10 @@ fun StockTradingApp() {
         NavigationItem.Portfolio,
         NavigationItem.Trading
     )
+    
+    // Get the application container
+    val application = LocalContext.current.applicationContext as StockSimulatorApplication
+    val container = application.container
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -94,7 +98,11 @@ fun StockTradingApp() {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(NavigationItem.Watchlist.route) {
+                val stockViewModel: StockViewModel = viewModel(
+                    factory = StockViewModel.Factory(container.stockRepository)
+                )
                 StockListScreen(
+                    viewModel = stockViewModel,
                     onStockClick = { symbol ->
                         // TODO: Navigate to stock detail screen
                     }

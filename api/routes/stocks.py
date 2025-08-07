@@ -3,11 +3,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, update
 from typing import List
 from datetime import datetime
+import logging
 
 from database import get_db, Stock
 from services.polygon_service import PolygonService
 from pydantic import BaseModel
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/stocks", tags=["stocks"])
 
 class StockResponse(BaseModel):
@@ -32,15 +34,24 @@ async def search_stocks(query: str):
 @router.get("/quote/{symbol}")
 async def get_stock_quote(symbol: str, db: AsyncSession = Depends(get_db)):
     """Get current quote for a stock symbol"""
+    logger.info(f"📈 Getting quote for {symbol.upper()}")
+    
     # First check if we have recent data in cache
     result = await db.execute(select(Stock).where(Stock.symbol == symbol.upper()))
     cached_stock = result.scalar_one_or_none()
+    
+    cache_status = "FOUND" if cached_stock else "NOT_FOUND"
+    if cached_stock:
+        age_minutes = (datetime.utcnow() - cached_stock.last_updated).seconds / 60
+        cache_status += f" (age: {age_minutes:.1f}min)"
+    logger.debug(f"💾 Cache status for {symbol}: {cache_status}")
     
     # If no cache or data is older than 5 minutes, fetch from API
     should_fetch = (
         not cached_stock or 
         (datetime.utcnow() - cached_stock.last_updated).seconds > 300
     )
+    logger.debug(f"🔄 Should fetch fresh data for {symbol}: {should_fetch}")
     
     if should_fetch:
         polygon = PolygonService()
@@ -98,13 +109,17 @@ async def get_market_movers(direction: str = "gainers"):
 async def get_watchlist(db: AsyncSession = Depends(get_db)):
     """Get popular stocks for watchlist"""
     popular_symbols = ["AAPL", "GOOGL", "MSFT", "AMZN", "TSLA", "NVDA", "META", "NFLX", "AMD", "CRM"]
+    logger.info(f"📊 Fetching watchlist for {len(popular_symbols)} symbols")
     
     stocks = []
     for symbol in popular_symbols:
         try:
             stock = await get_stock_quote(symbol, db)
             stocks.append(stock)
-        except:
+            logger.debug(f"✅ Added {symbol} to watchlist")
+        except Exception as e:
+            logger.warning(f"⚠️ Failed to load {symbol}: {str(e)}")
             continue  # Skip stocks that fail to load
     
+    logger.info(f"🎯 Returning watchlist with {len(stocks)} stocks")
     return {"watchlist": stocks}

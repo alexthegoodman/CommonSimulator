@@ -5,7 +5,15 @@
       "Bash(uv sync:*)",
       "Bash(uv add:*)",
       "Bash(uv run:*)",
-      "Bash(curl:*)"
+      "Bash(curl:*)",
+      "Bash(gradlew.bat build:*)",
+      "Bash(.gradlew.bat build)",
+      "Bash(./gradlew:*)",
+      "Bash(find:*)",
+      "Bash(java:*)",
+      "Bash(echo $JAVA_HOME)",
+      "Bash(where java)",
+      "Bash(mv:*)"
     ],
     "deny": []
   }

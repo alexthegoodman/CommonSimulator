@@ -1,19 +1,31 @@
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI, HTTPException, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 import os
+import logging
+import time
 from dotenv import load_dotenv
 
 from database import init_db
 from routes import stocks, portfolio
 from services.polygon_service import PolygonService
 
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
 load_dotenv()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    logger.info("🚀 Starting Stock Trading Simulator API")
     await init_db()
+    logger.info("✅ Database initialized")
     yield
+    logger.info("🛑 Shutting down API")
 
 app = FastAPI(
     title="Stock Trading Simulator API",
@@ -21,6 +33,21 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan
 )
+
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    start_time = time.time()
+    client_ip = request.client.host if request.client else "unknown"
+    
+    logger.info(f"📱 {request.method} {request.url.path} - Client: {client_ip}")
+    
+    response = await call_next(request)
+    process_time = time.time() - start_time
+    
+    status_emoji = "✅" if response.status_code < 400 else "❌"
+    logger.info(f"{status_emoji} {request.method} {request.url.path} - {response.status_code} - {process_time:.3f}s")
+    
+    return response
 
 app.add_middleware(
     CORSMiddleware,

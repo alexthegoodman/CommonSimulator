@@ -1,9 +1,9 @@
 package com.madebycommon.commonsimulator.ui.screens
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBalance
-import androidx.compose.material.icons.filled.ShowChart
-import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.ui.graphics.vector.ImageVector
 
 sealed class NavigationItem(
@@ -14,18 +14,18 @@ sealed class NavigationItem(
     object Watchlist : NavigationItem(
         route = "watchlist",
         title = "Watchlist",
-        icon = Icons.Default.ShowChart
+        icon = Icons.Default.Home
     )
     
     object Portfolio : NavigationItem(
         route = "portfolio",
         title = "Portfolio",
-        icon = Icons.Default.AccountBalance
+        icon = Icons.Default.Person
     )
     
     object Trading : NavigationItem(
         route = "trading",
         title = "Trading",
-        icon = Icons.Default.TrendingUp
+        icon = Icons.Default.ShoppingCart
     )
 }

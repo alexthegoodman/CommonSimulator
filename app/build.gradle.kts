@@ -3,7 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.hilt)
+    // alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
 }
 
@@ -54,6 +54,7 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
+    implementation(libs.androidx.material.icons.extended)
     
     // Navigation
     implementation(libs.androidx.navigation.compose)
@@ -73,9 +74,9 @@ dependencies {
     implementation(libs.okhttp.logging.interceptor)
     
     // Dependency Injection
-    implementation(libs.hilt.android)
-    implementation(libs.hilt.navigation.compose)
-    ksp(libs.hilt.compiler)
+    // implementation(libs.hilt.android)
+    // implementation(libs.hilt.navigation.compose)
+    // ksp(libs.hilt.compiler)
     
     // Coroutines
     implementation(libs.kotlinx.coroutines.android)

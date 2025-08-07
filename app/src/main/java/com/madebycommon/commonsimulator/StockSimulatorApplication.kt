@@ -1,7 +1,14 @@
 package com.madebycommon.commonsimulator
 
 import android.app.Application
-import dagger.hilt.android.HiltAndroidApp
+import com.madebycommon.commonsimulator.di.AppContainer
 
-@HiltAndroidApp
-class StockSimulatorApplication : Application()
+class StockSimulatorApplication : Application() {
+    lateinit var container: AppContainer
+        private set
+    
+    override fun onCreate() {
+        super.onCreate()
+        container = AppContainer(this)
+    }
+}
